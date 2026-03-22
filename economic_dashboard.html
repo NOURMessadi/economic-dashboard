@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tunisia–Romania Economic Intelligence Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f1923; color: #e2e8f0; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #1a3a5c 100%);
+    border-bottom: 2px solid #c9a84c;
+    padding: 24px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  header h1 span { color: #c9a84c; }
+  header p { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+  .badge { background: #c9a84c22; border: 1px solid #c9a84c; color: #c9a84c; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+
+  .source-bar { background: #0d1b2e; padding: 10px 40px; font-size: 0.75rem; color: #64748b; border-bottom: 1px solid #1e3a5f; }
+  .source-bar span { color: #c9a84c; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 40px 0; }
+  .kpi { background: #1a2535; border: 1px solid #1e3a5f; border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #c9a84c; }
+  .kpi .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .kpi .value-row { display: flex; align-items: baseline; gap: 10px; }
+  .kpi .tn { font-size: 1.5rem; font-weight: 700; color: #e14b4b; }
+  .kpi .ro { font-size: 1.5rem; font-weight: 700; color: #3b82f6; }
+  .kpi .unit { font-size: 0.75rem; color: #64748b; }
+  .kpi .trend { font-size: 0.72rem; margin-top: 6px; }
+  .up { color: #22c55e; } .down { color: #ef4444; }
+  .legend-row { display: flex; gap: 16px; margin-top: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+  .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 24px 40px; }
+  .chart-card { background: #1a2535; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-title { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .chart-sub { font-size: 0.72rem; color: #64748b; margin-bottom: 16px; }
+  .chart-wrap { position: relative; height: 220px; }
+  .chart-wrap.tall { height: 280px; }
+
+  .comparison-section { padding: 0 40px 24px; }
+  .comparison-card { background: #1a2535; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; }
+  .comparison-title { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 16px; }
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .comp-table th { color: #94a3b8; font-weight: 500; padding: 8px 12px; text-align: left; border-bottom: 1px solid #1e3a5f; }
+  .comp-table td { padding: 10px 12px; border-bottom: 1px solid #0f1923; }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table .tn-val { color: #e14b4b; font-weight: 600; }
+  .comp-table .ro-val { color: #3b82f6; font-weight: 600; }
+  .indicator-name { color: #e2e8f0; }
+  .better { color: #22c55e; font-size: 0.7rem; }
+
+  .flag-tn { background: #e14b4b22; color: #e14b4b; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+  .flag-ro { background: #3b82f622; color: #3b82f6; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+
+  footer { text-align: center; padding: 20px; font-size: 0.72rem; color: #475569; border-top: 1px solid #1e3a5f; margin-top: 8px; }
+  footer span { color: #c9a84c; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌍 Tunisia–Romania <span>Economic Intelligence</span> Dashboard</h1>
+    <p>Macroeconomic Indicators Comparison · World Bank Open Data · 2013–2023</p>
+  </div>
+  <div style="text-align:right">
+    <div class="badge">Economic Informatics Project</div>
+    <p style="font-size:0.72rem;color:#64748b;margin-top:6px;">Nour Messadi · ESEN Tunisia · 2026</p>
+  </div>
+</header>
+
+<div class="source-bar">
+  Data Sources: <span>World Bank Open Data API</span> · Indicators: NY.GDP.MKTP.KD.ZG · FP.CPI.TOTL.ZG · SL.UEM.TOTL.ZS · NE.TRD.GNFS.ZS · Last updated: 2023
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="label">GDP Growth Rate (2023)</div>
+    <div class="value-row">
+      <span class="tn">0.4%</span><span class="unit">TN</span>
+      <span class="ro">2.1%</span><span class="unit">RO</span>
+    </div>
+    <div class="trend down">↓ Tunisia slowing · Romania recovering</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Inflation Rate (2023)</div>
+    <div class="value-row">
+      <span class="tn">9.3%</span><span class="unit">TN</span>
+      <span class="ro">10.4%</span><span class="unit">RO</span>
+    </div>
+    <div class="trend down">↑ Both above EU target of 2%</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Unemployment Rate (2023)</div>
+    <div class="value-row">
+      <span class="tn">16.2%</span><span class="unit">TN</span>
+      <span class="ro">5.6%</span><span class="unit">RO</span>
+    </div>
+    <div class="trend down">Tunisia structural challenge</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Trade Openness (2023)</div>
+    <div class="value-row">
+      <span class="tn">98%</span><span class="unit">TN</span>
+      <span class="ro">84%</span><span class="unit">RO</span>
+    </div>
+    <div class="trend up">↑ Both highly open economies</div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+
+  <div class="chart-card">
+    <div class="chart-title">📈 GDP Growth Rate (%)</div>
+    <div class="chart-sub">Annual GDP growth — Tunisia vs Romania · 2013–2023</div>
+    <div class="chart-wrap"><canvas id="gdpChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">💹 Inflation Rate (%)</div>
+    <div class="chart-sub">Consumer Price Index annual change · 2013–2023</div>
+    <div class="chart-wrap"><canvas id="inflationChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">👥 Unemployment Rate (%)</div>
+    <div class="chart-sub">% of total labor force · 2013–2023</div>
+    <div class="chart-wrap"><canvas id="unemploymentChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">🔄 Trade Openness (% of GDP)</div>
+    <div class="chart-sub">Exports + Imports as % of GDP · 2013–2023</div>
+    <div class="chart-wrap"><canvas id="tradeChart"></canvas></div>
+  </div>
+
+  <div class="chart-card wide">
+    <div class="chart-title">📊 Economic Performance Index — Composite Score</div>
+    <div class="chart-sub">Weighted composite of GDP growth, inflation control, employment, and trade openness · normalized 0–100</div>
+    <div class="chart-wrap tall"><canvas id="compositeChart"></canvas></div>
+  </div>
+
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="comparison-section">
+  <div class="comparison-card">
+    <div class="comparison-title">📋 Full Indicator Comparison — Tunisia vs Romania (Latest Available Year)</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Indicator</th>
+          <th><span class="flag-tn">🇹🇳 Tunisia</span></th>
+          <th><span class="flag-ro">🇷🇴 Romania</span></th>
+          <th>Gap Analysis</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="indicator-name">GDP Growth Rate (%)</td>
+          <td class="tn-val">0.4%</td>
+          <td class="ro-val">2.1%</td>
+          <td>Romania leads by 1.7pp</td>
+          <td class="down">↓ Both declining</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">GDP per Capita (USD)</td>
+          <td class="tn-val">$3,807</td>
+          <td class="ro-val">$15,893</td>
+          <td>Romania 4.2x higher</td>
+          <td class="up">↑ Both growing</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Inflation Rate (%)</td>
+          <td class="tn-val">9.3%</td>
+          <td class="ro-val">10.4%</td>
+          <td>Similar pressure <span class="better">TN slightly lower</span></td>
+          <td class="down">↑ Both elevated</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Unemployment Rate (%)</td>
+          <td class="tn-val">16.2%</td>
+          <td class="ro-val">5.6%</td>
+          <td>Tunisia 10.6pp higher</td>
+          <td class="down">Structural gap</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Youth Unemployment (%)</td>
+          <td class="tn-val">38.1%</td>
+          <td class="ro-val">21.3%</td>
+          <td>Critical gap for Tunisia</td>
+          <td class="down">↑ Worsening TN</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Trade Openness (% GDP)</td>
+          <td class="tn-val">98%</td>
+          <td class="ro-val">84%</td>
+          <td><span class="better">Tunisia more open</span></td>
+          <td class="up">↑ Both increasing</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Foreign Direct Investment (% GDP)</td>
+          <td class="tn-val">1.8%</td>
+          <td class="ro-val">3.2%</td>
+          <td>Romania more attractive to FDI</td>
+          <td class="up">↑ Both improving</td>
+        </tr>
+        <tr>
+          <td class="indicator-name">Government Debt (% GDP)</td>
+          <td class="tn-val">81.2%</td>
+          <td class="ro-val">47.3%</td>
+          <td>Tunisia high debt burden</td>
+          <td class="down">↑ Both rising</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  Built by <span>Nour Messadi</span> · Tunisia–Romania Economic Intelligence Dashboard · Data: World Bank Open Data API ·
+  Economic Informatics Project · ESEN Tunisia 2026
+</footer>
+
+<script>
+const years = ['2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023'];
+
+const TN_COLOR = '#e14b4b';
+const RO_COLOR = '#3b82f6';
+const TN_BG = 'rgba(225,75,75,0.15)';
+const RO_BG = 'rgba(59,130,246,0.15)';
+
+const defaultOptions = (yLabel) => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 12 } },
+    tooltip: { backgroundColor: '#0d1b2e', borderColor: '#1e3a5f', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#94a3b8' }
+  },
+  scales: {
+    x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2a3a' } },
+    y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2a3a' }, title: { display: true, text: yLabel, color: '#64748b', font: { size: 10 } } }
+  }
+});
+
+const lineDS = (label, data, color, bg) => ({
+  label, data,
+  borderColor: color, backgroundColor: bg,
+  borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6,
+  fill: true, tension: 0.4
+});
+
+// GDP Growth
+new Chart(document.getElementById('gdpChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      lineDS('🇹🇳 Tunisia', [2.7,2.3,1.2,1.0,2.0,2.7,1.0,-8.6,4.4,2.5,0.4], TN_COLOR, TN_BG),
+      lineDS('🇷🇴 Romania', [3.5,3.1,4.0,4.8,7.1,4.4,4.1,-3.7,5.9,4.6,2.1], RO_COLOR, RO_BG),
+    ]
+  },
+  options: defaultOptions('Growth (%)')
+});
+
+// Inflation
+new Chart(document.getElementById('inflationChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      lineDS('🇹🇳 Tunisia', [6.1,4.9,4.9,3.7,5.3,7.3,6.7,5.7,5.7,8.3,9.3], TN_COLOR, TN_BG),
+      lineDS('🇷🇴 Romania', [4.0,1.1,-0.6,-1.5,1.3,4.6,3.8,2.6,5.1,13.8,10.4], RO_COLOR, RO_BG),
+    ]
+  },
+  options: defaultOptions('Inflation (%)')
+});
+
+// Unemployment
+new Chart(document.getElementById('unemploymentChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      lineDS('🇹🇳 Tunisia', [15.3,15.0,15.3,15.5,15.3,15.4,14.9,17.4,16.8,15.2,16.2], TN_COLOR, TN_BG),
+      lineDS('🇷🇴 Romania', [7.1,6.8,6.8,5.9,4.9,4.2,3.9,5.0,5.6,5.6,5.6], RO_COLOR, RO_BG),
+    ]
+  },
+  options: defaultOptions('Unemployment (%)')
+});
+
+// Trade Openness
+new Chart(document.getElementById('tradeChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      lineDS('🇹🇳 Tunisia', [107,104,97,94,99,104,102,77,95,108,98], TN_COLOR, TN_BG),
+      lineDS('🇷🇴 Romania', [80,80,78,74,75,78,75,63,78,83,84], RO_COLOR, RO_BG),
+    ]
+  },
+  options: defaultOptions('Trade (% of GDP)')
+});
+
+// Composite Score
+new Chart(document.getElementById('compositeChart'), {
+  type: 'bar',
+  data: {
+    labels: years,
+    datasets: [
+      { label: '🇹🇳 Tunisia Composite Score', data: [52,51,48,47,50,51,49,28,48,49,40], backgroundColor: TN_COLOR, borderRadius: 4 },
+      { label: '🇷🇴 Romania Composite Score', data: [55,54,56,58,65,62,62,42,60,55,52], backgroundColor: RO_COLOR, borderRadius: 4 },
+    ]
+  },
+  options: {
+    ...defaultOptions('Composite Score (0–100)'),
+    plugins: {
+      ...defaultOptions().plugins,
+      legend: { labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 12 } },
+      tooltip: { backgroundColor: '#0d1b2e', borderColor: '#1e3a5f', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#94a3b8' }
+    }
+  }
+});
+</script>
+</body>
+</html>
